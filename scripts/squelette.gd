@@ -20,7 +20,7 @@ extends CharacterBody3D
 const CORPS := "res://assets/personnage/Male_Peasant.gltf"
 const ANIMATIONS := "res://assets/personnage/UAL1_Standard.glb"
 const ANIMATIONS_2 := "res://assets/personnage/UAL2_Standard.glb"
-const COULEUR_OS := Color(0.5, 0.47, 0.41)
+const COULEUR_OS := Color(0.66, 0.62, 0.54)
 const COULEUR_YEUX := Color("b0303a")
 const SE_RELEVER := "ual2/LayToIdle"
 const ATTAQUE := "Sword_Attack"
@@ -266,9 +266,10 @@ func _afficher_degats(montant: float) -> void:
 	anim.chain().tween_callback(chiffre.queue_free)
 
 
-## Le squelette lâche quelques pièces d'or (de 6 à 12 en tout), à ramasser en passant dessus.
+## Le squelette lâche quelques pièces d'or (de 22 à 26 en tout : les trois premiers
+## squelettes suffisent pour une première épée de fer), à ramasser en passant dessus.
 func _lacher_de_l_or() -> void:
-	var total := randi_range(6, 12)
+	var total := randi_range(22, 26)
 	var nombre := randi_range(3, 5)
 	for i in nombre:
 		var piece := Node3D.new()
@@ -330,6 +331,10 @@ func _construire() -> void:
 	_mat_os = StandardMaterial3D.new()
 	_mat_os.albedo_color = COULEUR_OS
 	_mat_os.roughness = 0.9
+	# Les os luisent à peine, d'une pâleur froide : on les distingue dans la nuit.
+	_mat_os.emission_enabled = true
+	_mat_os.emission = Color(0.45, 0.5, 0.62)
+	_mat_os.emission_energy_multiplier = 0.12
 	_poser_les_os()
 	_poser_le_crane()
 	_poser_l_epee()

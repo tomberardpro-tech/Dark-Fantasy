@@ -637,6 +637,16 @@ func _changer_vie(difference: float) -> void:
 		interface.vie(vie, vie_max)
 
 
+## Se reposer au feu de camp rend toute la vie.
+func se_reposer() -> void:
+	if vie >= vie_max:
+		return
+	_changer_vie(vie_max)
+	var interface := get_tree().get_first_node_in_group("interface")
+	if interface:
+		interface.notifier("Le feu referme les blessures")
+
+
 func est_vivant() -> bool:
 	return not est_mort
 
@@ -674,7 +684,11 @@ func teleporter(arrivee: Vector3, regard: Vector3, dedans: bool) -> void:
 	a_l_interieur = dedans
 	var camera := get_viewport().get_camera_3d()
 	if camera and camera.has_method("sauter"):
-		camera.sauter()
+		var hameau := get_tree().get_first_node_in_group("bruneval")
+		if dedans and hameau:
+			camera.sauter(hameau.milieu_chez_le_chef())
+		else:
+			camera.sauter()
 
 
 ## Raccourcis de travail (pour Tom, pendant la fabrication du jeu) : H ramène au feu de

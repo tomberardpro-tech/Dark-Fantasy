@@ -83,6 +83,11 @@ func arrivee_chez_le_chef() -> Vector3:
 	return _interieur.arrivee
 
 
+## Le milieu de la pièce du chef (la caméra le cadre quand on est à l'intérieur).
+func milieu_chez_le_chef() -> Vector3:
+	return _interieur.global_position + Vector3.UP * 0.7
+
+
 ## La maison du chef : sa porte (E pour entrer), la pièce à part, et la porte pour ressortir.
 func _creer_interieur_du_chef() -> void:
 	_interieur = Node3D.new()
@@ -168,6 +173,17 @@ func _creer_feu() -> void:
 		var forme := BoxShape3D.new()
 		forme.size = Vector3(2.8, 0.5, 0.55)
 		_obstacle(forme, Transform3D(Basis(Vector3.UP, banc.rotation.y), banc.position + Vector3(0, 0.25, 0)))
+		# Le banc libre, à droite : le héros s'y assoit (E) pour se soigner et sauvegarder, et
+		# s'y réveille s'il meurt ensuite (même script que le tronc du feu de départ).
+		if place[0].x > 0.0:
+			var siege := StaticBody3D.new()
+			siege.set_script(load("res://scripts/tronc.gd"))
+			siege.name = "Banc du feu"
+			siege.nom_du_feu = "bruneval"
+			siege.feu_de_depart = false
+			siege.position = banc.position
+			siege.rotation.y = banc.rotation.y
+			add_child(siege)
 
 
 # --- Les maisons ------------------------------------------------------------------

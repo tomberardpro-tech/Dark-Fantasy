@@ -248,3 +248,21 @@ Couleurs : noir, gris et rouge sang.
   lueur verte). Répliques d'attente : leurs boutiques (armes, armures, potions) viendront ensuite.
   Un **chemin de sortie vers la Zone 1** part de la place vers le haut de l'écran, entre la
   maison du chef et le médecin, et se perd dans la forêt (fermé tant que la Zone 1 n'existe pas).
+
+## Plan d'amélioration (accepté par Tom, une étape à la fois, il teste entre chaque)
+
+1. **Corriger ce qui gêne** — fait, **à valider par Tom** :
+   - Nuit un peu plus claire (réglages dans `scenes/main.tscn`), lueur de lune plus forte sur le
+     héros, os des squelettes plus pâles.
+   - Les arbres placés devant le héros deviennent presque transparents autour de lui
+     (`shaders/arbre.gdshader`) ; aucun arbre n'a été déplacé.
+   - Chez le chef, la caméra se rapproche et cadre toute la pièce (`distance_interieur` dans
+     `scripts/camera_iso.gd`).
+   - Un squelette lâche 22 à 26 pièces d'or : les trois premiers paient l'épée de fer (60).
+   - S'asseoir au feu rend toute la vie. Le **banc libre de droite à Bruneval** sert de deuxième
+     feu de camp : soin, sauvegarde et réveil après une mort.
+2. **Combat** : squelettes qui préviennent avant de frapper et attaquent chacun leur tour, petite
+   barre de vie, deuxième type d'ennemi.
+3. **Quête d'Aubert** : objectif à l'écran, combat plus fort, récompense.
+4. **Sons** : remettre les bruitages un par un avec Tom.
+5. **Vrai jeu** : écran titre, menu pause, vraie sauvegarde, fluidité.

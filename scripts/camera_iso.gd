@@ -21,7 +21,12 @@ extends Camera3D
 ## Rapidité avec laquelle la caméra rattrape le personnage.
 @export var douceur := 6.0
 
+## Dans une maison, la caméra se rapproche et cadre la pièce entière, sans bouger.
+@export var distance_interieur := 14.0
+
 var _cible := Vector3.ZERO
+## Le milieu de la pièce où se trouve le héros (Vector3.INF quand il est dehors).
+var _piece := Vector3.INF
 
 
 func _ready() -> void:
@@ -37,7 +42,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if a_suivre:
+	if a_suivre and _piece == Vector3.INF:
 		# Position « adoucie » entre deux pas de physique : la caméra suit le personnage
 		# sans à-coups, donc sans effet de flou quand il court.
 		var position_lisse := a_suivre.get_global_transform_interpolated().origin
@@ -45,18 +50,25 @@ func _process(delta: float) -> void:
 	_placer()
 
 
-## Rejoint le personnage tout de suite, sans glisser (après une porte).
-func sauter() -> void:
-	if a_suivre:
+## Rejoint le personnage tout de suite, sans glisser (après une porte). « piece » : le milieu
+## de la pièce où il entre, ou rien s'il est dehors.
+func sauter(piece := Vector3.INF) -> void:
+	_piece = piece
+	if _piece != Vector3.INF:
+		_cible = _piece
+	elif a_suivre:
 		_cible = a_suivre.global_position
 	_placer()
 
 
 ## Rapproche (pas négatif) ou éloigne (pas positif) la caméra, dans les limites.
 func zoomer(pas: float) -> void:
+	if _piece != Vector3.INF:
+		return
 	distance = clampf(distance + pas, distance_min, distance_max)
 
 
 func _placer() -> void:
-	position = _cible + direction.normalized() * distance
+	var recul := distance if _piece == Vector3.INF else distance_interieur
+	position = _cible + direction.normalized() * recul
 	look_at(_cible)

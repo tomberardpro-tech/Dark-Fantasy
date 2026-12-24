@@ -40,7 +40,7 @@ const ARBRES_TORDUS := ["TwistedTree_1", "TwistedTree_2", "TwistedTree_3", "Twis
 
 ## Teinte appliquée à chaque famille de matériaux pour coller à la palette sombre.
 const TEINTES := {
-	"Leaves": Color(0.42, 0.52, 0.52),
+	"Leaves": Color(0.43, 0.47, 0.53),
 	"Grass": Color(0.42, 0.5, 0.52),
 	"Bark": Color(0.55, 0.52, 0.55),
 	"Rocks": Color(0.55, 0.58, 0.68),
@@ -56,6 +56,8 @@ const SOUPLESSE_HERBE := 0.14
 var _rng := RandomNumberGenerator.new()
 var _modeles := {}
 var _materiaux_teintes := {}
+## Les matériaux des arbres, qui s'effacent devant le héros (voir shaders/arbre.gdshader).
+var _materiaux_arbres: Array[ShaderMaterial] = []
 ## Tout ce qui se balance au vent : [objet, rotation de départ, taille, souplesse, décalage].
 var _au_vent: Array = []
 ## Les places déjà prises, rangées par cases de 4 m (pour éviter les chevauchements).
@@ -135,6 +137,11 @@ func _process(delta: float) -> void:
 	var axe := Vector3.UP.cross(Vent.DIRECTION).normalized()
 	var joueur := get_tree().get_first_node_in_group("joueur") as Node3D
 	var centre := joueur.global_position if joueur else Vector3.ZERO
+	# Les arbres placés devant le héros deviennent presque transparents autour de lui.
+	if joueur:
+		var heros := joueur.get_global_transform_interpolated().origin + Vector3.UP
+		for mat in _materiaux_arbres:
+			mat.set_shader_parameter("heros", heros)
 	for element in _au_vent:
 		var objet: Node3D = element[0]
 		# Inutile d'animer ce qui est loin et hors de l'écran.
@@ -277,7 +284,7 @@ func _teinter(objet: Node) -> void:
 				maillage.set_surface_override_material(i, _materiau_teinte(mat))
 
 
-func _materiau_teinte(original: StandardMaterial3D) -> StandardMaterial3D:
+func _materiau_teinte(original: StandardMaterial3D) -> Material:
 	if _materiaux_teintes.has(original):
 		return _materiaux_teintes[original]
 	var copie := original.duplicate() as StandardMaterial3D
@@ -285,11 +292,29 @@ func _materiau_teinte(original: StandardMaterial3D) -> StandardMaterial3D:
 	for famille in TEINTES:
 		if original.resource_name.begins_with(famille):
 			teinte = TEINTES[famille]
+	if original.resource_name.begins_with("Leaves") or original.resource_name.begins_with("Bark"):
+		var arbre := _materiau_d_arbre(original, teinte)
+		_materiaux_teintes[original] = arbre
+		return arbre
 	copie.albedo_color = original.albedo_color * teinte
 	copie.roughness = 1.0
 	copie.metallic_specular = 0.2
 	_materiaux_teintes[original] = copie
 	return copie
+
+
+## Le même matériau pour un arbre, avec en plus l'ouverture autour du héros.
+func _materiau_d_arbre(original: StandardMaterial3D, teinte: Color) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/arbre.gdshader")
+	mat.set_shader_parameter("image", original.albedo_texture)
+	if original.normal_enabled:
+		mat.set_shader_parameter("relief", original.normal_texture)
+	mat.set_shader_parameter("teinte", original.albedo_color * teinte)
+	if original.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
+		mat.set_shader_parameter("decoupe", original.alpha_scissor_threshold)
+	_materiaux_arbres.append(mat)
+	return mat
 
 
 ## Un obstacle invisible autour d'un tronc ou d'un rocher, pour qu'on ne passe pas à travers.

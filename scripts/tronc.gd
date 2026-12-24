@@ -1,6 +1,6 @@
 extends StaticBody3D
 ## Tronc près d'un feu de camp. Touche E à côté : s'asseoir ou se relever.
-## S'asseoir au feu sauvegarde la partie (voir sauvegarde.gd).
+## S'asseoir au feu rend toute la vie et sauvegarde la partie (voir sauvegarde.gd).
 ## Au lancement, le personnage est assis au dernier feu utilisé, ou au feu de départ
 ## s'il n'y a pas encore de sauvegarde.
 
@@ -41,6 +41,7 @@ func interagir(joueur: Node3D) -> void:
 		joueur.se_relever()
 		return
 	joueur.asseoir(point_assise(), regard(), false, self)
+	joueur.se_reposer()
 	Sauvegarde.sauvegarder(nom_du_feu, point_assise(), {"epee": joueur.a_epee})
 	var interface := get_tree().get_first_node_in_group("interface")
 	# Pas de message tant que la sauvegarde sur le disque est coupée (voir sauvegarde.gd).
